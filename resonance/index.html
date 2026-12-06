@@ -622,6 +622,30 @@
     });
   }
 })();
+
+// ---- 版本自检：手机上命中旧缓存时自动切到最新版，避免"改了看不到" ----
+(function(){
+  var BUILD = '1796532576';
+  if(!/^https?:$/.test(location.protocol)) return;   // 本地 file:// 打开不检测
+  setTimeout(function(){
+    try{
+      fetch('version.json?t=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ return r.ok ? r.text() : ''; })
+        .then(function(t){
+          var v = (t || '').trim();
+          if(!v || v === BUILD) return;
+          var key = 'resonance-sync';
+          try{
+            if(sessionStorage.getItem(key) === v) return;   // 防止反复刷新
+            sessionStorage.setItem(key, v);
+          }catch(e){}
+          var base = location.pathname.replace(/index\.html$/, '');
+          location.replace(base + '?v=' + encodeURIComponent(v) + location.hash);
+        })
+        .catch(function(){});
+    }catch(e){}
+  }, 400);
+})();
 </script>
 </body>
 </html>
