@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0B0A08">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
-<title>共振 · 你和小兔子乖乖的全部时间</title>
+<title>共振 · 硕硕和小兔子乖乖的全部时间</title>
 <style>
   :root{
     --ink:#0B0A08; --ink2:#15120E; --ink3:#1E1913;
@@ -192,7 +192,33 @@
     .chapter{padding:64px 18px}
     .chapter-head{gap:14px;flex-wrap:wrap}
     .chapter-head .line{display:none}
+    /* 图片放大到满幅：抵掉章节左右内边距，报告页内的字更大 */
+    .frame{margin-left:-18px;margin-right:-18px;max-width:none;transform:none}
+    .hero-cover{margin:56px -20px 0;width:auto}
+    .outro .finale-img{margin:50px calc(-1 * clamp(22px,6vw,90px)) 0;max-width:none}
+    .frame-cap{padding:0 18px}
+    /* 可点击放大的角标提示 */
+    .frame::before{content:"";position:absolute;right:11px;bottom:11px;z-index:2;width:13px;height:13px;
+      border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);opacity:.45;pointer-events:none}
   }
+  /* 图片全屏查看 */
+  .viewer{position:fixed;inset:0;z-index:95;background:#070605;
+    display:none;opacity:0;transition:opacity .32s ease}
+  .viewer.open{display:block}
+  .viewer.show{opacity:1}
+  .viewer-stage{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
+    touch-action:none;cursor:grab}
+  .viewer-stage img{max-width:100%;max-height:100%;transform-origin:50% 50%;will-change:transform;
+    -webkit-user-drag:none;user-select:none}
+  .viewer-stage.grabbing{cursor:grabbing}
+  .viewer-close{position:absolute;top:16px;right:16px;z-index:3;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--gold-dim);background:rgba(11,10,8,.85);color:var(--gold);
+    font:15px/1 var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:all .3s}
+  .viewer-close:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+  .viewer-tip{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:3;
+    text-align:center;font:11px/1.6 var(--sans);letter-spacing:.14em;color:var(--muted);pointer-events:none}
+  .frame img,.hero-cover img{cursor:zoom-in}
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -200,6 +226,10 @@
     .hero h1 .char,.eyebrow,.hero-sub,.hero-stats,.hero-cover,.scrollhint{opacity:1!important;transform:none!important}
   }
 </style>
+<noscript><style>
+  .frame{clip-path:none!important;transform:none!important}
+  .chapter-head,.frame-cap,.pull,.hero-cover,.outro .finale-img,.hero-stats{opacity:1!important;transform:none!important}
+</style></noscript>
 </head>
 <body>
 <div class="topbar"><i id="progress"></i></div>
@@ -307,6 +337,12 @@
 <div class="bgmhint" id="bgmhint"><span class="dot"></span>轻触任意处 · 音乐响起</div>
 <button class="totop" id="totop" aria-label="回到顶部">↑</button>
 
+<div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-label="图片查看">
+  <div class="viewer-stage" id="vstage"><img id="vimg" alt="报告图片"></div>
+  <button class="viewer-close" id="vclose" aria-label="关闭">✕</button>
+  <div class="viewer-tip">双击放大 · 双指或滚轮缩放 · 拖动查看</div>
+</div>
+
 <script>
 (function(){
   // 标题逐字
@@ -347,6 +383,24 @@
   },{threshold:0.16,rootMargin:'0px 0px -8% 0px'});
 
   document.querySelectorAll('.chapter-head,.frame,.frame-cap,.pull,.outro,.hero-stats').forEach(function(el){io.observe(el);});
+
+  // 图片框初始被 clip-path 裁成 0 宽，IntersectionObserver 会判定其“不可见”，
+  // 于是永远等不到 .in。这里用位置判断兜底，保证每张报告图都能正常揭示。
+  var pendFrames=[].slice.call(document.querySelectorAll('.frame'));
+  function clearFrames(){
+    if(!pendFrames.length) return;
+    var vh=window.innerHeight;
+    for(var i=pendFrames.length-1;i>=0;i--){
+      var r=pendFrames[i].getBoundingClientRect();
+      if(r.top<vh*0.92&&r.bottom>0){
+        pendFrames[i].classList.add('in');
+        pendFrames.splice(i,1);
+      }
+    }
+  }
+  window.addEventListener('scroll',clearFrames,{passive:true});
+  window.addEventListener('resize',clearFrames);
+  clearFrames();
 
   // 信号线脉冲动画
   var signals=document.querySelectorAll('.signal');
@@ -484,6 +538,89 @@
       bgmbtn.classList.remove('muted'); bgmbtn.setAttribute('aria-label','关闭背景音乐');
     }
   });
+
+  // ===== 图片全屏查看：点任意报告图放大阅读 =====
+  var viewer=document.getElementById('viewer'), vstage=document.getElementById('vstage'),
+      vimg=document.getElementById('vimg'), vclose=document.getElementById('vclose');
+  if(viewer&&vstage&&vimg){
+    var vS=1, vX=0, vY=0, vDrag=false, vPX=0, vPY=0, vOX=0, vOY=0, vPinch=0, vPinchS=1;
+    // 手机屏窄，打开即放大到能读字的倍率；桌面原尺寸已清晰
+    function vOpenScale(){ return window.innerWidth<=820 ? 2.2 : 1; }
+
+    function vApply(){ vimg.style.transform='translate('+vX+'px,'+vY+'px) scale('+vS+')'; }
+    function vReset(){ vS=1; vX=0; vY=0; vApply(); }
+    function vOpen(src,alt){
+      if(!src) return;
+      vimg.setAttribute('src',src); vimg.setAttribute('alt',alt||'报告图片');
+      vS=vOpenScale(); vX=0; vY=0; vApply();
+      var tip=viewer.querySelector('.viewer-tip');
+      if(tip) tip.textContent = (vS>1 ? '双击看全图 · 单指拖动 · 双指缩放' : '双击放大 · 滚轮缩放 · 拖动查看');
+      var sb=window.innerWidth-document.documentElement.clientWidth;
+      viewer.classList.add('open');
+      document.documentElement.style.overflow='hidden';
+      if(sb>0) document.documentElement.style.paddingRight=sb+'px';
+      requestAnimationFrame(function(){ viewer.classList.add('show'); });
+    }
+    function vClose(){
+      viewer.classList.remove('show');
+      document.documentElement.style.overflow='';
+      document.documentElement.style.paddingRight='';
+      setTimeout(function(){ viewer.classList.remove('open'); vimg.removeAttribute('src'); },340);
+    }
+    // 双击：放大到 2.6 倍并围绕点击点 / 复位
+    function vZoomAt(cx,cy){
+      if(vS>1){ vReset(); return; }
+      var r=vstage.getBoundingClientRect();
+      var ox=r.left+r.width/2, oy=r.top+r.height/2;
+      vS=Math.max(2.6, vOpenScale());
+      vX=(cx-ox)*(1-vS); vY=(cy-oy)*(1-vS);
+      vApply();
+    }
+    document.querySelectorAll('.frame img, .hero-cover img:not([aria-hidden]), .finale-img img')
+      .forEach(function(img){
+        img.addEventListener('click',function(){ vOpen(img.getAttribute('src'), img.alt); });
+      });
+    vclose.addEventListener('click',vClose);
+    vstage.addEventListener('click',function(e){ if(e.target===vstage) vClose(); });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&viewer.classList.contains('open')) vClose();
+    });
+    vstage.addEventListener('dblclick',function(e){ e.preventDefault(); vZoomAt(e.clientX,e.clientY); });
+    vstage.addEventListener('wheel',function(e){
+      e.preventDefault();
+      vS=Math.min(6,Math.max(1, vS*(e.deltaY>0?0.88:1.14)));
+      if(vS===1){ vX=0; vY=0; }
+      vApply();
+    },{passive:false});
+    function vDist(t){
+      var dx=t[0].clientX-t[1].clientX, dy=t[0].clientY-t[1].clientY;
+      return Math.sqrt(dx*dx+dy*dy);
+    }
+    vstage.addEventListener('touchstart',function(e){
+      if(e.touches.length===2){ vPinch=vDist(e.touches); vPinchS=vS; }
+    },{passive:true});
+    vstage.addEventListener('touchmove',function(e){
+      if(e.touches.length===2&&vPinch){
+        e.preventDefault();
+        vS=Math.min(6,Math.max(1, vPinchS*vDist(e.touches)/vPinch));
+        if(vS===1){ vX=0; vY=0; }
+        vApply();
+      }
+    },{passive:false});
+    vstage.addEventListener('pointerdown',function(e){
+      if(vS<=1) return;
+      vDrag=true; vPX=e.clientX; vPY=e.clientY; vOX=vX; vOY=vY;
+      vstage.classList.add('grabbing');
+      if(vstage.setPointerCapture) try{ vstage.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    vstage.addEventListener('pointermove',function(e){
+      if(!vDrag) return;
+      vX=vOX+(e.clientX-vPX); vY=vOY+(e.clientY-vPY); vApply();
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(t){
+      vstage.addEventListener(t,function(){ vDrag=false; vstage.classList.remove('grabbing'); });
+    });
+  }
 })();
 </script>
 </body>
