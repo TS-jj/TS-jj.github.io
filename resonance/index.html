@@ -75,7 +75,7 @@
   .stat b{display:block;font:400 clamp(34px,4.6vw,58px)/1 var(--serif);color:var(--gold-bright);
     font-variant-numeric:tabular-nums;letter-spacing:.01em}
   .stat b small{font-size:.42em;color:var(--gold);margin-left:4px}
-  .stat span{display:block;margin-top:12px;font:11px/1 var(--sans);letter-spacing:.24em;color:var(--muted)}
+  .stat>span{display:block;margin-top:12px;font:11px/1 var(--sans);letter-spacing:.24em;color:var(--muted)}
   .hero-cover{margin:64px auto 0;max-width:1184px;width:100%;position:relative;opacity:0;
     animation:fadeUp 1.3s 1.35s forwards}
   .hero-cover img{width:100%;display:block}
@@ -127,7 +127,7 @@
   .pull b{display:block;font:400 clamp(30px,3.6vw,44px)/1.1 var(--serif);color:var(--gold-bright);font-variant-numeric:tabular-nums}
   .pull b small{font-size:.42em;color:var(--gold);margin-left:5px}
   .pull b .num{display:inline}   /* 否则数字后的单位会被挤到下一行 */
-  .pull span{display:block;margin-top:10px;font:11px/1.5 var(--sans);letter-spacing:.18em;color:var(--muted)}
+  .pull div>span{display:block;margin-top:10px;font:11px/1.5 var(--sans);letter-spacing:.18em;color:var(--muted)}
   .pull .warm b{color:var(--terra)}
 
   /* 尾声 */
@@ -364,15 +364,67 @@
 
 <script>
 (function(){
-  // 标题逐字
-  document.querySelectorAll('#heroTitle .line').forEach(function(line){
-    var text=line.getAttribute('data-text'), frag=document.createDocumentFragment();
-    text.split('').forEach(function(ch,i){
-      var s=document.createElement('span'); s.className='char'; s.textContent=ch;
-      s.style.animationDelay=(0.35+i*0.055)+'s'; frag.appendChild(s);
+  // ===== 兼容层：老内核（部分安卓微信 X5 / 旧 iOS）没有 NodeList.forEach、IntersectionObserver、Element.animate =====
+  function each(list,fn){ if(!list) return; for(var i=0;i<list.length;i++){ try{ fn(list[i],i); }catch(e){} } }
+  function fmtNum(n){ try{ return n.toLocaleString('en-US'); }catch(e){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); } }
+  function inView(el,ratio){
+    try{
+      var r=el.getBoundingClientRect();
+      var vh=window.innerHeight||document.documentElement.clientHeight||0;
+      return r.top < vh*(ratio||0.95) && r.bottom > -20;
+    }catch(e){ return true; }
+  }
+
+  // 数字滚动：时间驱动 + rAF/定时器双保险 + 硬兜底（动画被节流也一定落到最终值）
+  function countUp(el){
+    if(!el || el.getAttribute('data-done')==='1') return;
+    var to=parseFloat(el.getAttribute('data-to'));
+    if(!isFinite(to)) return;
+    el.setAttribute('data-done','1');
+    var dur=1400, t0=Date.now(), settled=false, guard=null;
+    function paint(v){ try{ el.textContent=fmtNum(v); }catch(e){} }
+    function val(p){ return Math.round(to*(1-Math.pow(1-p,4))); }
+    function finish(){ if(settled) return; settled=true; paint(to); if(guard) clearInterval(guard); }
+    function frame(){
+      if(settled) return;
+      var p=(Date.now()-t0)/dur; if(p>1)p=1;
+      paint(val(p));
+      if(p>=1){ finish(); return; }
+      if(window.requestAnimationFrame) requestAnimationFrame(frame); else setTimeout(frame,40);
+    }
+    try{ frame(); }catch(e){ finish(); }
+    guard=setInterval(function(){
+      if(settled){ clearInterval(guard); return; }
+      var p=(Date.now()-t0)/dur; if(p>1)p=1;
+      paint(val(p));
+      if(p>=1) finish();
+    },80);
+    setTimeout(finish, dur+1200);
+  }
+  function runNums(scope){
+    each((scope||document).querySelectorAll('.num'), function(n){ countUp(n); });
+  }
+  // 兜底守护：后面任何环节抛错，2.2 秒后屏幕内的数字与图片揭示也必须到位
+  setTimeout(function(){
+    each(document.querySelectorAll('.num'), function(n){
+      if(n.getAttribute('data-done')!=='1' && inView(n,0.99)) countUp(n);
     });
-    line.textContent=''; line.appendChild(frag);
-  });
+    each(document.querySelectorAll('.frame,.frame-cap,.chapter-head,.pull,.ticker,.hero-stats'), function(el){
+      try{ if(!el.classList.contains('in') && inView(el,0.98)) el.classList.add('in'); }catch(e){}
+    });
+  }, 2200);
+
+  // 标题逐字
+  try{
+    each(document.querySelectorAll('#heroTitle .line'), function(line){
+      var text=line.getAttribute('data-text'), frag=document.createDocumentFragment();
+      each(text.split(''), function(ch,i){
+        var s=document.createElement('span'); s.className='char'; s.textContent=ch;
+        s.style.animationDelay=(0.35+i*0.055)+'s'; frag.appendChild(s);
+      });
+      line.textContent=''; line.appendChild(frag);
+    });
+  }catch(e){}
 
   // 鼠标光晕
   var hero=document.querySelector('.hero');
@@ -382,26 +434,32 @@
     hero.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
   });
 
-  // 数字滚动
-  function countUp(el){
-    var to=+el.dataset.to, dur=1400, t0=null;
-    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1);
-      var e=1-Math.pow(1-p,4); el.textContent=Math.round(to*e).toLocaleString('en-US');
-      if(p<1)requestAnimationFrame(step); }
-    requestAnimationFrame(step);
+  // 章节揭示（IntersectionObserver 缺失或异常时一次性直出，绝不会停在半截）
+  var REVEAL='.chapter-head,.frame,.frame-cap,.pull,.outro,.hero-stats,.ticker';
+  function revealAll(){
+    each(document.querySelectorAll(REVEAL), function(el){ try{ el.classList.add('in'); }catch(e){} });
+    runNums(document);
+  }
+  var io=null;
+  if(typeof IntersectionObserver==='function'){
+    try{
+      io=new IntersectionObserver(function(entries){
+        each(entries, function(en){
+          if(!en.isIntersecting) return;
+          var el=en.target;
+          try{ el.classList.add('in'); }catch(e){}
+          runNums(el);
+          try{ io.unobserve(el); }catch(e){}
+        });
+      },{threshold:0.16,rootMargin:'0px 0px -8% 0px'});
+      each(document.querySelectorAll(REVEAL), function(el){ io.observe(el); });
+    }catch(e){ io=null; revealAll(); }
+  }else{
+    revealAll();
   }
 
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(!en.isIntersecting)return;
-      var el=en.target;
-      el.classList.add('in');
-      el.querySelectorAll('.num').forEach(function(n){ if(!n.dataset.done){n.dataset.done=1;countUp(n);} });
-      io.unobserve(el);
-    });
-  },{threshold:0.16,rootMargin:'0px 0px -8% 0px'});
-
-  document.querySelectorAll('.chapter-head,.frame,.frame-cap,.pull,.outro,.hero-stats').forEach(function(el){io.observe(el);});
+  // 首屏数字：不依赖任何观察器，直接开跑（观察器正常时这步是空操作）
+  setTimeout(function(){ runNums(document.querySelector('.hero-stats')); }, 900);
 
   // 图片框初始被 clip-path 裁成 0 宽，IntersectionObserver 会判定其“不可见”，
   // 于是永远等不到 .in。这里用位置判断兜底，保证每张报告图都能正常揭示。
@@ -422,7 +480,11 @@
   var pendFrames=[].slice.call(document.querySelectorAll('.frame'));
   var finaleHinted=false;
   function clearFrames(){
-    var vh=window.innerHeight;
+    var vh=window.innerHeight||document.documentElement.clientHeight||0;
+    // 数字兜底：滚到视野内就计数（观察器在部分手机内核里可能不触发）
+    each(document.querySelectorAll('.num'), function(nn){
+      if(nn.getAttribute('data-done')!=='1' && inView(nn,0.98)) countUp(nn);
+    });
     if(!finaleHinted){
       var fe=document.querySelector('.finale-img');
       if(fe){
@@ -445,18 +507,27 @@
   window.addEventListener('resize',clearFrames);
   clearFrames();
 
-  // 信号线脉冲动画
+  // 信号线脉冲（不支持 Web Animations / 观察器时直接跳过，不影响其它功能）
   var signals=document.querySelectorAll('.signal');
-  var sio=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(!en.isIntersecting)return;
-      var c=en.target.querySelector('.pulse');
-      if(c&&!c.dataset.done){c.dataset.done=1;c.animate(
-        [{cx:0,opacity:0},{cx:340,opacity:1,offset:.5},{cx:680,opacity:0}],
-        {duration:2200,easing:'ease-in-out'});}
-    });
-  },{threshold:.6});
-  signals.forEach(function(s){sio.observe(s);});
+  if(typeof IntersectionObserver==='function' && window.Element && Element.prototype && Element.prototype.animate){
+    try{
+      var sio=new IntersectionObserver(function(entries){
+        each(entries, function(en){
+          if(!en.isIntersecting) return;
+          var c=en.target.querySelector('.pulse');
+          if(c && c.getAttribute('data-done')!=='1'){
+            c.setAttribute('data-done','1');
+            try{
+              c.animate([{cx:0,opacity:0},{cx:340,opacity:1,offset:.5},{cx:680,opacity:0}],
+                {duration:2200,easing:'ease-in-out',iterations:2});
+            }catch(e){}
+          }
+        });
+      },{threshold:.6});
+      each(signals, function(s){ sio.observe(s); });
+    }catch(e){}
+  }
+
 
   // 章节轨道
   var sections=[].slice.call(document.querySelectorAll('main > section[data-label]'));
@@ -619,10 +690,9 @@
       vX=(cx-ox)*(1-vS); vY=(cy-oy)*(1-vS);
       vApply();
     }
-    document.querySelectorAll('.frame img, .hero-cover img:not([aria-hidden]), .finale-img img')
-      .forEach(function(img){
-        img.addEventListener('click',function(){ vOpen(img.getAttribute('src'), img.alt); });
-      });
+    each(document.querySelectorAll('.frame img, .hero-cover img:not([aria-hidden]), .finale-img img'), function(img){
+      img.addEventListener('click',function(){ vOpen(img.getAttribute('src'), img.alt); });
+    });
     vclose.addEventListener('click',vClose);
     vstage.addEventListener('click',function(e){ if(e.target===vstage) vClose(); });
     document.addEventListener('keydown',function(e){
@@ -668,7 +738,7 @@
 
 // ---- 版本自检：手机上命中旧缓存时自动切到最新版，避免"改了看不到" ----
 (function(){
-  var BUILD = '1796533333';
+  var BUILD = '1796654988';
   if(!/^https?:$/.test(location.protocol)) return;   // 本地 file:// 打开不检测
   setTimeout(function(){
     try{
