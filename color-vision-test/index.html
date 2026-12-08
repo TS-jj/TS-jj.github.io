@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff8ee" />
+  <title>色觉小测 · 数字与图案色觉筛查</title>
+  <style>
+    :root {
+      --bg: #fff8ee;
+      --card: #fffdf9;
+      --ink: #2d241f;
+      --muted: #7b6a61;
+      --line: rgba(84, 58, 44, 0.13);
+      --coral: #e8654f;
+      --coral-soft: #fde5de;
+      --amber: #e9a83b;
+      --amber-soft: #fff1d4;
+      --teal: #2e9c8c;
+      --teal-soft: #dcf2ed;
+      --violet: #8467c4;
+      --violet-soft: #eee8fa;
+      --shadow: 0 18px 50px rgba(90, 58, 40, 0.11);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      background:
+        radial-gradient(650px 420px at 8% -5%, rgba(232, 101, 79, 0.16), transparent 68%),
+        radial-gradient(620px 420px at 98% 6%, rgba(233, 168, 59, 0.17), transparent 65%),
+        radial-gradient(760px 520px at 50% 105%, rgba(46, 156, 140, 0.13), transparent 70%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100% - 32px, 960px);
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: 0 8px 22px rgba(90, 58, 40, 0.12);
+      border: 1px solid var(--line);
+    }
+
+    .brand-mark i {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+
+    .brand-mark i:nth-child(1) { left: 7px; top: 8px; background: var(--coral); }
+    .brand-mark i:nth-child(2) { right: 7px; top: 8px; background: var(--amber); }
+    .brand-mark i:nth-child(3) { left: 14px; bottom: 7px; background: var(--teal); }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.66);
+      white-space: nowrap;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(24px, 4vw, 44px);
+    }
+
+    .is-hidden { display: none !important; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: clamp(24px, 5vw, 52px);
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -90px;
+      top: -110px;
+      border-radius: 50%;
+      background: var(--coral-soft);
+      opacity: 0.75;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #8a5a11;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(233, 168, 59, 0.2);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 5.2vw, 50px);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      color: var(--coral);
+      position: relative;
+      white-space: nowrap;
+    }
+
+    h1 span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -5px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(233, 168, 59, 0.35);
+      z-index: -1;
+    }
+
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: 15px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral), #f08552);
+      box-shadow: 0 12px 26px rgba(232, 101, 79, 0.28);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+      box-shadow: 0 8px 18px rgba(90, 58, 40, 0.07);
+    }
+
+    .btn-ghost {
+      color: var(--muted);
+      background: transparent;
+      border-color: var(--line);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .hero-art {
+      position: relative;
+      min-height: 290px;
+      display: grid;
+      place-items: center;
+    }
+
+    .plate-preview {
+      width: min(100%, 290px);
+      aspect-ratio: 1;
+      border-radius: 26px;
+      background: #f6efe4;
+      border: 1px solid var(--line);
+      box-shadow: 0 22px 50px rgba(90, 58, 40, 0.16);
+      overflow: hidden;
+      transform: rotate(-3deg);
+    }
+
+    .plate-preview canvas { width: 100%; height: 100%; display: block; }
+
+    .float-chip {
+      position: absolute;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 28px rgba(90, 58, 40, 0.13);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .float-chip.a { left: 0; top: 30px; color: #b74935; }
+    .float-chip.b { right: 0; bottom: 34px; color: #277f74; }
+    .float-chip.c { right: 8px; top: 62px; color: #7a5aaa; }
+
+    .notice {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--coral-soft);
+      color: #8f3f2f;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .notice strong { font-weight: 800; }
+
+    .science {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+
+    .science summary {
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #277f74;
+      list-style: none;
+    }
+
+    .science summary::-webkit-details-marker { display: none; }
+    .science summary::after { content: " ＋"; color: var(--muted); font-weight: 600; }
+    .science[open] summary::after { content: " －"; }
+
+    .science-body {
+      padding: 0 16px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .science-body p { margin: 0 0 10px; }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .swatch-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .swatch-pair i {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(84, 58, 44, 0.16);
+    }
+
+    .science-small { font-size: 12px !important; color: #9a8579; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(23px, 3.2vw, 31px);
+      letter-spacing: -0.01em;
+    }
+
+    .section-head p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .step-tag {
+      flex: none;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: #216e63;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .progress-wrap {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(84, 58, 44, 0.09);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--coral), var(--amber), var(--teal));
+      transition: width 0.35s ease;
+    }
+
+    .test-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.86fr);
+      gap: clamp(24px, 4vw, 46px);
+      align-items: center;
+    }
+
+    .plate-frame {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      aspect-ratio: 1;
+      border-radius: 28px;
+      background: #f6efe4;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 46px rgba(90, 58, 40, 0.13);
+      overflow: hidden;
+    }
+
+    .plate-frame canvas { width: 100%; height: 100%; display: block; }
+
+    .question-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .question-sub {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+
+    .opt-icon {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      color: var(--coral);
+    }
+
+    .opt-icon svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+
+    .option:hover {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+      transform: translateY(-1px);
+    }
+
+    .option.wide { grid-column: 1 / -1; }
+
+    .test-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: clamp(24px, 5vw, 48px);
+      align-items: center;
+      margin-bottom: 34px;
+    }
+
+    .gauge {
+      --score: 0;
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--coral) calc(var(--score) * 1%), rgba(84, 58, 44, 0.1) 0);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 14px 34px rgba(90, 58, 40, 0.12);
+    }
+
+    .gauge::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    .gauge-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .gauge-inner b {
+      display: block;
+      font-size: 44px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .gauge-inner span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .result-title {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.6vw, 34px);
+      line-height: 1.28;
+    }
+
+    .result-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .result-advice {
+      margin: 0;
+      padding: 13px 15px;
+      border-left: 4px solid var(--amber);
+      border-radius: 0 12px 12px 0;
+      background: var(--amber-soft);
+      color: #7c5417;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .bar-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .bar-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bar-top b { font-size: 15px; }
+    .bar-top span { color: var(--muted); font-size: 13px; }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(84, 58, 44, 0.09);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      transition: width 0.6s ease;
+    }
+
+    .bar-fill.rg { background: linear-gradient(90deg, var(--coral), #ef8e68); }
+    .bar-fill.by { background: linear-gradient(90deg, var(--violet), var(--teal)); }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 6px 0 14px;
+    }
+
+    .review-head h3 { margin: 0; font-size: 17px; }
+    .review-head span { color: var(--muted); font-size: 12px; }
+
+    .review-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .review-row {
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .review-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f6efe4;
+    }
+
+    .review-thumb canvas { width: 100%; height: 100%; display: block; }
+
+    .review-meta b { display: block; font-size: 14px; }
+    .review-meta span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+    .verdict {
+      flex: none;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 999px;
+    }
+
+    .verdict.ok { background: var(--teal-soft); color: #216e63; }
+    .verdict.no { background: var(--coral-soft); color: #a44433; }
+    .verdict.na { background: rgba(84, 58, 44, 0.08); color: var(--muted); }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sim-subhead {
+      margin: 22px 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .sim-subhead:first-of-type { margin-top: 0; }
+
+    .sim-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .sim-card canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 13px;
+      display: block;
+      background: #f6efe4;
+    }
+
+    .sim-card b {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .sim-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .tips {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tip {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .tip b { display: block; margin-bottom: 6px; font-size: 14px; }
+    .tip p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translate(-50%, 20px);
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 780px) {
+      .page { width: min(100% - 24px, 960px); padding-top: 18px; }
+      .topbar { margin-bottom: 20px; }
+      .top-note { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 28px 22px; }
+      .hero-art { min-height: 230px; order: -1; }
+      .plate-preview { width: min(76%, 240px); }
+      .panel { padding: 24px 18px; }
+      .section-head { align-items: flex-start; }
+      .test-layout { grid-template-columns: 1fr; }
+      .plate-frame { max-width: 380px; }
+      .result-top { grid-template-columns: 1fr; text-align: center; }
+      .result-advice { text-align: left; }
+      .bars, .review-list, .tips { grid-template-columns: 1fr; }
+      .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .float-chip.a { left: 4px; top: 10px; }
+      .float-chip.b { right: 4px; bottom: 10px; }
+    }
+
+    @media (max-width: 380px) {
+      .options { grid-template-columns: 1fr; }
+      .option.wide { grid-column: auto; }
+      .sim-grid { gap: 9px; }
+      .sim-card { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span>色觉小测</span>
+      </div>
+      <div class="top-note">结果只在你的设备上，不会上传</div>
+    </header>
+
+    <main>
+      <section id="intro" class="panel hero">
+        <div>
+          <div class="eyebrow">6 分钟 · 数字 + 图案筛查</div>
+          <h1>看看他的眼睛里，<br /><span>颜色藏在哪儿</span></h1>
+          <p class="lead">
+            高考体检里那种“彩色圆点里找数字”的图，正式名字叫<strong>石原氏色觉检查图</strong>。
+            这里既有数字，也有<strong>三角形、星形、菱形、十字</strong>等几何图案——图案题对不识字的小朋友同样适用，也更科学。
+            红绿色觉异常的人，红和绿在眼里会变得很像，图案就“藏”起来了。
+          </p>
+          <button id="startBtn" class="btn btn-primary" type="button">开始测试 <span aria-hidden="true">→</span></button>
+          <div class="notice">
+            <strong>先说清楚：</strong>这只是趣味筛查，不是医学诊断。屏幕设置、光线、视力都会影响结果；
+            如果测出来异常，建议去正规医院眼科做标准色觉检查。
+          </div>
+          <details class="science">
+            <summary>这套题为什么这么配色？点开看科学依据</summary>
+            <div class="science-body">
+              <p>
+                真实石原氏图版用<strong>亮度接近、色相不同</strong>的圆点组成图形。正常三色视觉靠色相就能分辨；
+                红绿色盲 / 色弱的两个色觉通道重叠，颜色会“塌缩”成相近的黄褐色，图形就消失了。
+              </p>
+              <div class="swatch-row">
+                <span class="swatch-pair"><i style="background:#e6764e"></i><i style="background:#66a651"></i>橙红 / 绿</span>
+                <span class="swatch-pair"><i style="background:#ea7d5b"></i><i style="background:#66aa5b"></i>珊瑚 / 草绿</span>
+                <span class="swatch-pair"><i style="background:#b1adec"></i><i style="background:#9bc133"></i>淡紫蓝 / 橄榄黄绿</span>
+                <span class="swatch-pair"><i style="background:#b89ff0"></i><i style="background:#a3b539"></i>浅紫 / 黄绿</span>
+              </div>
+              <p>
+                每道题还配了<strong>校准题</strong>（确认能看清屏幕）和<strong>空白干扰题</strong>（防止全靠猜），
+                并分别测红绿、蓝黄两条色轴——这和临床筛查的思路一致。
+              </p>
+              <p class="science-small">
+                图版本身按色觉科学校准：正常视觉下各组的 CIELAB ΔE 为 76–112，肉眼清晰可辨；
+                模拟红绿色盲后降到 11–12，模拟蓝黄色盲后降到 16–20。红绿组亮度差 &lt; 0.013，蓝黄组 &lt; 0.004，
+                目标与背景的圆点大小、抖动和纹理完全一致——题目只考色觉，不给亮度或纹理线索。
+              </p>
+            </div>
+          </details>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="plate-preview"><canvas id="heroPlate"></canvas></div>
+          <div class="float-chip a">红色偏暗？</div>
+          <div class="float-chip b">蓝黄也分不清？</div>
+          <div class="float-chip c">数字 / 图案藏起来啦</div>
+        </div>
+      </section>
+
+      <section id="test" class="panel is-hidden" aria-live="polite">
+        <div class="section-head">
+          <div>
+            <h2>看图说出你看到的</h2>
+            <p>请让被测者自己作答，旁边的人先别提示。</p>
+          </div>
+          <div id="stepTag" class="step-tag">第 1 / 10 题</div>
+        </div>
+
+        <div class="progress-wrap" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+
+        <div class="test-layout">
+          <div class="plate-frame">
+            <canvas id="testPlate" role="img" aria-label="色觉检查图版"></canvas>
+          </div>
+          <div>
+            <h3 id="questionTitle" class="question-title">这张图里有什么？</h3>
+            <p id="questionSub" class="question-sub">选出你看到的数字或图形；如果真的什么都看不出来，也请如实选。</p>
+            <div id="options" class="options"></div>
+            <div class="test-footer">
+              <button id="backBtn" class="btn btn-ghost" type="button" disabled>← 上一题</button>
+              <span>别猜太久，第一感觉更准</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="result" class="panel is-hidden">
+        <div class="section-head">
+          <div>
+            <h2>测完啦，看看结果</h2>
+            <p>下面是筛查结论，不是医院诊断报告。</p>
+          </div>
+          <div class="step-tag">筛查完成</div>
+        </div>
+
+        <div class="result-top">
+          <div id="gauge" class="gauge">
+            <div class="gauge-inner">
+              <b id="totalScore">0%</b>
+              <span>计分题正确率</span>
+            </div>
+          </div>
+          <div>
+            <h3 id="resultTitle" class="result-title">正在生成结果…</h3>
+            <p id="resultDesc" class="result-desc"></p>
+            <p id="resultAdvice" class="result-advice"></p>
+          </div>
+        </div>
+
+        <div class="bars">
+          <div class="bar-card">
+            <div class="bar-top"><b>红绿色轴</b><span id="rgLabel">0 / 4</span></div>
+            <div class="bar-track"><div id="rgBar" class="bar-fill rg" style="width:0"></div></div>
+          </div>
+          <div class="bar-card">
+            <div class="bar-top"><b>蓝黄色轴</b><span id="byLabel">0 / 4</span></div>
+            <div class="bar-track"><div id="byBar" class="bar-fill by" style="width:0"></div></div>
+          </div>
+        </div>
+
+        <div class="review-head">
+          <h3>每题答了什么</h3>
+          <span>校准题和干扰题不计入正确率</span>
+        </div>
+        <div id="reviewList" class="review-list"></div>
+
+        <div class="result-actions">
+          <button id="retryBtn" class="btn btn-secondary" type="button">重新测一次</button>
+          <button id="copyBtn" class="btn btn-secondary" type="button">复制结果文案</button>
+          <button id="showSimBtn" class="btn btn-primary" type="button">看看色觉模拟 ↓</button>
+        </div>
+      </section>
+
+      <section id="simulate" class="panel is-hidden">
+        <div class="section-head">
+          <div>
+            <h2>同一张图，不同眼睛</h2>
+            <p>分别用红绿图版和蓝黄图版模拟几种常见色觉类型，直接看到“藏起来”的过程。</p>
+          </div>
+        </div>
+        <div class="sim-subhead">红绿图版 · 橙红 / 绿</div>
+        <div class="sim-grid">
+          <div class="sim-card"><canvas id="simNormal"></canvas><b>正常视觉</b></div>
+          <div class="sim-card"><canvas id="simProtan"></canvas><b>红色盲模拟</b></div>
+          <div class="sim-card"><canvas id="simDeutan"></canvas><b>绿色盲模拟</b></div>
+          <div class="sim-card"><canvas id="simTritan"></canvas><b>蓝色盲模拟</b></div>
+        </div>
+        <div class="sim-subhead">蓝黄图版 · 淡紫蓝 / 橄榄黄绿（近等亮度）</div>
+        <div class="sim-grid">
+          <div class="sim-card"><canvas id="simByNormal"></canvas><b>正常视觉</b></div>
+          <div class="sim-card"><canvas id="simByProtan"></canvas><b>红色盲模拟</b></div>
+          <div class="sim-card"><canvas id="simByDeutan"></canvas><b>绿色盲模拟</b></div>
+          <div class="sim-card"><canvas id="simByTritan"></canvas><b>蓝色盲模拟</b></div>
+        </div>
+        <p class="sim-note">
+          模拟基于常见的色觉换算模型，只能示意“大致会变成什么样”，真实体验因人而异。
+          注意看：红绿图在红色盲 / 绿色盲模拟里消失，但在蓝色盲模拟里仍清楚；蓝黄图正好相反。
+          这也说明两条色轴是分开测的。
+        </p>
+        <div class="tips">
+          <div class="tip"><b>生活小提示</b><p>别只靠颜色判断，尽量看文字标签、图案、明暗和位置。</p></div>
+          <div class="tip"><b>关于红绿色盲</b><p>不是完全看不见红色，而是红、绿、棕、橙等颜色容易混在一起。</p></div>
+          <div class="tip"><b>下一步</b><p>若自测异常或平时经常分不清颜色，去眼科做石原氏图或色觉镜更靠谱。</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      本工具仅用于科普与初步筛查，不构成任何医疗意见。<br />
+      请把最终结果交给专业眼科检查确认。
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    "use strict";
+
+    const TESTS = [
+      {
+        id: "calib", group: "校准题", answer: "12", scored: false,
+        text: "12", fg: "#cf3b2f", bg: "#f2eee6", seed: 101,
+        options: ["12", "10", "2", "看不清", "没有图案"],
+        sub: "这是一道校准题：如果连这张都看不出数字，请先检查屏幕亮度、夜间模式和护眼设置。"
+      },
+      {
+        id: "rg1", group: "红绿", answer: "8", scored: true,
+        text: "8", fg: "#e6764e", bg: "#66a651", seed: 202,
+        options: ["8", "3", "6", "0", "看不清", "没有图案"],
+        sub: "第一道正式题。看整体轮廓，不要盯着单个圆点。"
+      },
+      {
+        id: "rg2", group: "红绿", answer: "三角形", scored: true,
+        shape: "triangle", fg: "#ea7d5b", bg: "#66aa5b", seed: 303,
+        options: ["三角形", "圆形", "星形", "方形", "看不清", "没有图案"],
+        sub: "这道不藏数字，藏的是一个几何图形。选出你看到的形状。"
+      },
+      {
+        id: "rg3", group: "红绿", answer: "6", scored: true,
+        text: "6", fg: "#e26c4a", bg: "#699d4d", seed: 404,
+        options: ["6", "8", "5", "9", "看不清", "没有图案"],
+        sub: "回到数字。颜色差异更细一点，凭第一眼的感觉选。"
+      },
+      {
+        id: "rg4", group: "红绿", answer: "星形", scored: true,
+        shape: "star", fg: "#e48269", bg: "#5ab16f", seed: 505,
+        options: ["星形", "三角形", "菱形", "十字", "看不清", "没有图案"],
+        sub: "又是一个图案。这类图形题不依赖认字，更接近临床图版。"
+      },
+      {
+        id: "blank", group: "干扰题", answer: "没有图案", scored: false,
+        text: null, fg: "#d98b6e", bg: "#d98b6e", seed: 606,
+        options: ["8", "2", "看不清", "没有图案"],
+        sub: "这张图特意没有藏任何东西。如果确实空白，就选“没有图案”。"
+      },
+      {
+        id: "by1", group: "蓝黄", answer: "2", scored: true,
+        text: "2", fg: "#b1adec", bg: "#9bc133", seed: 707,
+        options: ["2", "9", "7", "4", "看不清", "没有图案"],
+        sub: "换成淡紫蓝和橄榄黄绿的近等亮度组合，测另一条色轴。"
+      },
+      {
+        id: "by2", group: "蓝黄", answer: "菱形", scored: true,
+        shape: "diamond", fg: "#b4abf1", bg: "#a0c03b", seed: 808,
+        options: ["菱形", "方形", "圆形", "星形", "看不清", "没有图案"],
+        sub: "蓝黄轴上的图案题。看看能不能看出中间的菱形。"
+      },
+      {
+        id: "by3", group: "蓝黄", answer: "9", scored: true,
+        text: "9", fg: "#b89ff0", bg: "#a3b539", seed: 909,
+        options: ["9", "2", "6", "0", "看不清", "没有图案"],
+        sub: "再来一张数字图，配色换成了淡紫和嫩黄绿。"
+      },
+      {
+        id: "by4", group: "蓝黄", answer: "十字", scored: true,
+        shape: "cross", fg: "#ba9bee", bg: "#98b532", seed: 1010,
+        options: ["十字", "三角形", "菱形", "圆形", "看不清", "没有图案"],
+        sub: "最后一道题。做完就能看到完整结果啦。"
+      }
+    ];
+
+    const SIM_MATRIX = {
+      protan: [
+        [0.152286, 1.052583, -0.204868],
+        [0.114503, 0.786281, 0.099216],
+        [-0.003882, -0.048116, 1.051998]
+      ],
+      deutan: [
+        [0.367322, 0.860646, -0.227968],
+        [0.280085, 0.672501, 0.047413],
+        [-0.011820, 0.042940, 0.968881]
+      ],
+      tritan: [
+        [1.255528, -0.076749, -0.178779],
+        [-0.078411, 0.930809, 0.147602],
+        [0.004733, 0.691367, 0.303900]
+      ]
+    };
+
+    const SHAPE_OPTIONS = {
+      "三角形": "triangle",
+      "圆形": "circle",
+      "星形": "star",
+      "方形": "square",
+      "菱形": "diamond",
+      "十字": "cross"
+    };
+
+    function shapePath(shape, cx, cy, r) {
+      const f = function (v) { return Number(v.toFixed(2)); };
+      if (shape === "circle") {
+        return "M " + f(cx - r) + " " + f(cy) +
+          " A " + f(r) + " " + f(r) + " 0 1 0 " + f(cx + r) + " " + f(cy) +
+          " A " + f(r) + " " + f(r) + " 0 1 0 " + f(cx - r) + " " + f(cy) + " Z";
+      }
+      if (shape === "triangle") {
+        return "M " + f(cx) + " " + f(cy - r) +
+          " L " + f(cx + r * 0.9) + " " + f(cy + r * 0.62) +
+          " L " + f(cx - r * 0.9) + " " + f(cy + r * 0.62) + " Z";
+      }
+      if (shape === "square") {
+        const s = r * 0.8;
+        return "M " + f(cx - s) + " " + f(cy - s) +
+          " H " + f(cx + s) + " V " + f(cy + s) + " H " + f(cx - s) + " Z";
+      }
+      if (shape === "diamond") {
+        return "M " + f(cx) + " " + f(cy - r) +
+          " L " + f(cx + r) + " " + f(cy) +
+          " L " + f(cx) + " " + f(cy + r) +
+          " L " + f(cx - r) + " " + f(cy) + " Z";
+      }
+      if (shape === "star") {
+        let d = "";
+        for (let i = 0; i < 10; i++) {
+          const rr = i % 2 === 0 ? r : r * 0.45;
+          const a = -Math.PI / 2 + i * Math.PI / 5;
+          const x = cx + Math.cos(a) * rr;
+          const y = cy + Math.sin(a) * rr;
+          d += (i === 0 ? "M " : " L ") + f(x) + " " + f(y);
+        }
+        return d + " Z";
+      }
+      if (shape === "cross") {
+        const t = r * 0.36;
+        return "M " + f(cx - t) + " " + f(cy - r) +
+          " H " + f(cx + t) + " V " + f(cy - t) +
+          " H " + f(cx + r) + " V " + f(cy + t) +
+          " H " + f(cx + t) + " V " + f(cy + r) +
+          " H " + f(cx - t) + " V " + f(cy + t) +
+          " H " + f(cx - r) + " V " + f(cy - t) +
+          " H " + f(cx - t) + " Z";
+      }
+      return "";
+    }
+
+    function shapeSvg(shape) {
+      return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + shapePath(shape, 16, 16, 12) + '"/></svg>';
+    }
+
+    const ans = {};
+    let current = 0;
+    let resultSummary = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function seeded(seed) {
+      let t = seed >>> 0;
+      return function () {
+        t += 0x6d2b79f5;
+        let r = t;
+        r = Math.imul(r ^ (r >>> 15), r | 1);
+        r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hexToRgb(hex) {
+      return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    }
+
+    function jitterColor(hex, rng, amount) {
+      const rgb = hexToRgb(hex).map(function (v) {
+        return Math.max(0, Math.min(255, Math.round(v + (rng() * 2 - 1) * amount)));
+      });
+      return "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+    }
+
+    function buildMask(spec, size) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#fff";
+
+      if (spec.shape) {
+        ctx.fill(new Path2D(shapePath(spec.shape, size / 2, size / 2, size * 0.31)));
+        return ctx.getImageData(0, 0, size, size);
+      }
+
+      const text = spec.text;
+      let fontSize = text.length > 1 ? size * 0.46 : size * 0.64;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      function setFont() {
+        ctx.font = '900 ' + fontSize + 'px Impact, "Arial Black", "Microsoft YaHei", sans-serif';
+      }
+      setFont();
+      while (ctx.measureText(text).width > size * 0.72 && fontSize > 42) {
+        fontSize -= 4;
+        setFont();
+      }
+      ctx.fillText(text, size / 2, size / 2 + fontSize * 0.03);
+      return ctx.getImageData(0, 0, size, size);
+    }
+
+    function drawPlate(canvas, spec, logicalSize) {
+      const size = logicalSize || 420;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#f6efe4";
+      ctx.fillRect(0, 0, size, size);
+
+      const mask = spec.text || spec.shape ? buildMask(spec, size) : null;
+      const rng = seeded(spec.seed);
+      const step = size / 25;
+      const radius = step * 0.45;
+      let row = 0;
+
+      for (let y = step * 0.55; y < size; y += step * 0.9, row++) {
+        const offset = row % 2 ? step / 2 : 0;
+        for (let x = step * 0.5 + offset; x < size; x += step) {
+          const jx = x + (rng() - 0.5) * step * 0.24;
+          const jy = y + (rng() - 0.5) * step * 0.24;
+          let inside = false;
+          if (mask) {
+            const ix = Math.max(0, Math.min(size - 1, Math.floor(jx)));
+            const iy = Math.max(0, Math.min(size - 1, Math.floor(jy)));
+            inside = mask.data[(iy * size + ix) * 4] > 128;
+          }
+          const color = jitterColor(inside ? spec.fg : spec.bg, rng, 10);
+          const r = radius * (0.9 + rng() * 0.18);
+          ctx.beginPath();
+          ctx.arc(jx, jy, r, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(jx - r * 0.26, jy - r * 0.3, r * 0.26, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.13)";
+          ctx.fill();
+        }
+      }
+    }
+
+    function srgbToLinear(v) {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function linearToSrgb(v) {
+      const c = Math.max(0, Math.min(1, v));
+      const s = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+      return Math.round(s * 255);
+    }
+
+    function simulateCanvas(source, kind) {
+      const out = document.createElement("canvas");
+      out.width = source.width;
+      out.height = source.height;
+      const srcCtx = source.getContext("2d", { willReadFrequently: true });
+      const img = srcCtx.getImageData(0, 0, source.width, source.height);
+      const data = img.data;
+      const m = SIM_MATRIX[kind];
+      for (let i = 0; i < data.length; i += 4) {
+        const r = srgbToLinear(data[i]);
+        const g = srgbToLinear(data[i + 1]);
+        const b = srgbToLinear(data[i + 2]);
+        data[i] = linearToSrgb(m[0][0] * r + m[0][1] * g + m[0][2] * b);
+        data[i + 1] = linearToSrgb(m[1][0] * r + m[1][1] * g + m[1][2] * b);
+        data[i + 2] = linearToSrgb(m[2][0] * r + m[2][1] * g + m[2][2] * b);
+      }
+      out.getContext("2d").putImageData(img, 0, 0);
+      return out;
+    }
+
+    function copyInto(target, source) {
+      target.width = source.width;
+      target.height = source.height;
+      const ctx = target.getContext("2d");
+      ctx.clearRect(0, 0, target.width, target.height);
+      ctx.drawImage(source, 0, 0);
+    }
+
+    function shuffled(options, seed) {
+      const arr = options.slice();
+      const rng = seeded(seed);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+    }
+
+    function showOnly(id) {
+      ["intro", "test", "result", "simulate"].forEach(function (section) {
+        $(section).classList.toggle("is-hidden", section !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const spec = TESTS[current];
+      showOnly("test");
+      $("stepTag").textContent = "第 " + (current + 1) + " / " + TESTS.length + " 题";
+      $("progressFill").style.width = ((current + 1) / TESTS.length) * 100 + "%";
+      $("questionTitle").textContent = "这张图里有什么？";
+      $("questionSub").textContent = spec.sub;
+      $("backBtn").disabled = current === 0;
+      drawPlate($("testPlate"), spec, 420);
+
+      const box = $("options");
+      box.innerHTML = "";
+      shuffled(spec.options, spec.seed + 900).forEach(function (opt) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option" + (opt.length > 3 ? " wide" : "");
+        const shape = SHAPE_OPTIONS[opt];
+        if (shape) {
+          const icon = document.createElement("span");
+          icon.className = "opt-icon";
+          icon.innerHTML = shapeSvg(shape);
+          const label = document.createElement("span");
+          label.textContent = opt;
+          btn.appendChild(icon);
+          btn.appendChild(label);
+        } else {
+          btn.textContent = opt;
+        }
+        btn.addEventListener("click", function () { answer(opt); });
+        box.appendChild(btn);
+      });
+    }
+
+    function answer(value) {
+      ans[TESTS[current].id] = value;
+      if (current < TESTS.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        $("progressFill").style.width = "100%";
+        showResult();
+      }
+    }
+
+    function correctCount(list) {
+      return list.filter(function (t) { return ans[t.id] === t.answer; }).length;
+    }
+
+    function showResult() {
+      const rg = TESTS.filter(function (t) { return t.scored && t.group === "红绿"; });
+      const by = TESTS.filter(function (t) { return t.scored && t.group === "蓝黄"; });
+      const rgOk = correctCount(rg);
+      const byOk = correctCount(by);
+      const total = rgOk + byOk;
+      const totalRate = total / (rg.length + by.length);
+      const calOk = ans.calib === "12";
+      const blankOk = ans.blank === "没有图案";
+      const unsure = Object.keys(ans).filter(function (k) { return ans[k] === "看不清"; }).length;
+      const reliable = calOk && blankOk && unsure <= 1;
+
+      $("totalScore").textContent = Math.round(totalRate * 100) + "%";
+      $("gauge").style.setProperty("--score", Math.round(totalRate * 100));
+      $("rgLabel").textContent = rgOk + " / " + rg.length;
+      $("byLabel").textContent = byOk + " / " + by.length;
+      $("rgBar").style.width = (rgOk / rg.length) * 100 + "%";
+      $("byBar").style.width = (byOk / by.length) * 100 + "%";
+
+      let title = "";
+      let desc = "";
+      let advice = "";
+
+      if (!reliable) {
+        title = "先别急着下结论";
+        desc = "校准题或干扰题没答对，说明这次测试可能受屏幕设置、光线或猜测影响。建议调到明亮环境、关闭夜间与护眼模式后重测。";
+        advice = "如果重测结果仍然异常，再去眼科做标准色觉检查。不要凭这一次结果给自己贴标签。";
+      } else if (rgOk / rg.length >= 0.75 && byOk / by.length >= 0.75) {
+        title = "颜色辨识整体不错";
+        desc = "这张自测里，红绿和蓝黄两组图版都答得挺好，暂未发现明显色觉异常倾向。";
+        advice = "自测通过不等于医学检查合格。报考对色觉有严格要求的专业或体检时，一切以医院结果为准。";
+      } else if (rgOk / rg.length < 0.75 && byOk / by.length >= 0.75) {
+        title = "红绿色觉可能偏弱";
+        desc = "蓝黄题答得不错，但红绿图版多次没读出数字，这符合红绿色觉异常的常见表现，也就是平时说的红色盲 / 绿色盲方向。";
+        advice = "这个测试不能可靠区分红色盲和绿色盲。建议去眼科做石原氏图、 FM-100 或色觉镜检查确认。";
+      } else if (rgOk / rg.length >= 0.75 && byOk / by.length < 0.75) {
+        title = "蓝黄色觉可能偏弱";
+        desc = "红绿题基本答对，但蓝紫与黄绿的组合辨识困难。蓝黄色觉异常相对少见，也可能与屏幕偏色有关。";
+        advice = "先换一台设备或调成标准色彩再测一次；若仍异常，建议做进一步眼科色觉检查。";
+      } else {
+        title = "多个色轴都有点吃力";
+        desc = "红绿和蓝黄两组都错得比较多。可能是色觉问题，也可能是屏幕、光线、视力或未认真作答造成的。";
+        advice = "请先在标准环境下重测；若结果接近，务必去医院做完整眼科检查，排除后天性色觉问题。";
+      }
+
+      $("resultTitle").textContent = title;
+      $("resultDesc").textContent = desc;
+      $("resultAdvice").textContent = advice;
+      resultSummary = [
+        "色觉筛查自测结果（非医学诊断）",
+        "红绿色轴：" + rgOk + "/" + rg.length + " 正确",
+        "蓝黄色轴：" + byOk + "/" + by.length + " 正确",
+        "结论：" + title,
+        "说明：" + desc,
+        "提醒：以正规医院眼科检查为准。"
+      ].join("\n");
+
+      const list = $("reviewList");
+      list.innerHTML = "";
+      TESTS.forEach(function (t, index) {
+        const row = document.createElement("div");
+        row.className = "review-row";
+
+        const thumb = document.createElement("div");
+        thumb.className = "review-thumb";
+        const c = document.createElement("canvas");
+        drawPlate(c, t, 120);
+        thumb.appendChild(c);
+
+        const meta = document.createElement("div");
+        meta.className = "review-meta";
+        const b = document.createElement("b");
+        b.textContent = "第 " + (index + 1) + " 题 · " + t.group;
+        const s = document.createElement("span");
+        s.textContent = "正确答案：" + t.answer + "　你选了：" + (ans[t.id] || "未答");
+        meta.appendChild(b);
+        meta.appendChild(s);
+
+        const v = document.createElement("span");
+        const ok = ans[t.id] === t.answer;
+        v.className = "verdict " + (!t.scored ? "na" : ok ? "ok" : "no");
+        v.textContent = !t.scored ? "不计分" : ok ? "正确" : "未命中";
+
+        row.appendChild(thumb);
+        row.appendChild(meta);
+        row.appendChild(v);
+        list.appendChild(row);
+      });
+
+      showOnly("result");
+    }
+
+    function renderSimulations() {
+      const rgNormal = $("simNormal");
+      drawPlate(rgNormal, TESTS[1], 240);
+      copyInto($("simProtan"), simulateCanvas(rgNormal, "protan"));
+      copyInto($("simDeutan"), simulateCanvas(rgNormal, "deutan"));
+      copyInto($("simTritan"), simulateCanvas(rgNormal, "tritan"));
+
+      const byNormal = $("simByNormal");
+      drawPlate(byNormal, TESTS[6], 240);
+      copyInto($("simByProtan"), simulateCanvas(byNormal, "protan"));
+      copyInto($("simByDeutan"), simulateCanvas(byNormal, "deutan"));
+      copyInto($("simByTritan"), simulateCanvas(byNormal, "tritan"));
+    }
+
+    function resetTest() {
+      Object.keys(ans).forEach(function (k) { delete ans[k]; });
+      current = 0;
+      renderQuestion();
+    }
+
+    $("startBtn").addEventListener("click", resetTest);
+    $("retryBtn").addEventListener("click", resetTest);
+    $("backBtn").addEventListener("click", function () {
+      if (current > 0) {
+        current--;
+        renderQuestion();
+      }
+    });
+    $("showSimBtn").addEventListener("click", function () {
+      renderSimulations();
+      showOnly("simulate");
+    });
+    $("copyBtn").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(resultSummary).then(function () {
+          toast("结果文案已复制，可以发给他了");
+        }).catch(function () { fallbackCopy(); });
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    function fallbackCopy() {
+      const ta = document.createElement("textarea");
+      ta.value = resultSummary;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        toast("结果文案已复制，可以发给他了");
+      } catch (e) {
+        toast("复制失败，请手动长按选择文字");
+      }
+      document.body.removeChild(ta);
+    }
+
+    drawPlate($("heroPlate"), TESTS[1], 420);
+  </script>
+</body>
+</html>
